@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pkt_core.builder.lab import Lab
 
 lab = Lab()
@@ -157,7 +159,7 @@ for name, x, y in sites:
         )
 
 # ==========================================
-# 6. VALIDATE AND EXPORT
+# 7. VALIDATE AND SAVE
 # ==========================================
 
 links = lab.net.find("LINKS")
@@ -166,7 +168,14 @@ link_count = len(links.findall("LINK"))
 if link_count != 31:
     raise RuntimeError(f"Expected 31 links, generated {link_count}")
 
-lab.save("FloodNet_Connected_Base.pkt")
+output_path = (
+    Path(__file__).resolve().parent.parent
+    / "network"
+    / "FloodNet_Connected_Base.pkt"
+)
+output_path.parent.mkdir(parents=True, exist_ok=True)
+
+lab.save(str(output_path), fmt="pkt")
 
 print("\nFloodNet complete physical topology generated!")
 print("Routers: 7")
@@ -176,3 +185,4 @@ print("Servers: 2")
 print("Serial WAN links: 6")
 print("Ethernet LAN links: 25")
 print(f"Total connections: {link_count}")
+print(f"File: {output_path}")
