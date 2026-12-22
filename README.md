@@ -1,5 +1,4 @@
 # FloodNet
-Regional Flood Monitoring and Emergency Communication Network# FloodNet
 ### Regional Flood Monitoring and Emergency Communication Network
 
 FloodNet is a simulated regional network designed to connect flood monitoring stations, rescue centres, hospitals, and relief centres through a centralized emergency communication network.
