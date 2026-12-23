@@ -1,40 +1,11 @@
 from pathlib import Path
-
+import json
 from pkt_core.builder.lab import Lab
 
-ENABLE_BACKUP_LINK = False  # Optional extension: Monitoring-A <-> Monitoring-B
-
-# ==========================================
-# PROPOSAL ADDRESSING & LOGICAL PLAN
-# ==========================================
-
-HQ_VLANS = {
-    10: {"name": "Administration", "subnet": "192.168.10.0/24", "gateway": "192.168.10.1"},
-    11: {"name": "Emergency-Operations", "subnet": "192.168.11.0/24", "gateway": "192.168.11.1"},
-    12: {"name": "Central-Servers", "subnet": "192.168.12.0/24", "gateway": "192.168.12.1"},
-}
+ENABLE_BACKUP_LINK = True  # Backup link Monitoring-A <-> Monitoring-B enabled
 
 EMAIL_SERVER_IP = "192.168.12.10"
-
-REMOTE_LAN_SUBNETS = {
-    "Monitoring-A": "192.168.20.0/24",
-    "Monitoring-B": "192.168.30.0/24",
-    "Rescue-A": "192.168.40.0/24",
-    "Rescue-B": "192.168.50.0/24",
-    "Hospital-A": "192.168.60.0/24",
-    "Hospital-B": "192.168.70.0/24",
-}
-
-WAN_LINKS = {
-    "Monitoring-A": ("10.0.0.0/30", "10.0.0.1", "10.0.0.2"),
-    "Monitoring-B": ("10.0.0.4/30", "10.0.0.5", "10.0.0.6"),
-    "Rescue-A": ("10.0.0.8/30", "10.0.0.9", "10.0.0.10"),
-    "Rescue-B": ("10.0.0.12/30", "10.0.0.13", "10.0.0.14"),
-    "Hospital-A": ("10.0.0.16/30", "10.0.0.17", "10.0.0.18"),
-    "Hospital-B": ("10.0.0.20/30", "10.0.0.21", "10.0.0.22"),
-}
-
-BACKUP_WAN_LINK = ("10.0.0.24/30", "10.0.0.25", "10.0.0.26")
+DNS_DOMAIN = "floodnet.local"
 
 lab = Lab()
 
@@ -43,7 +14,6 @@ lab = Lab()
 # ==========================================
 
 hq = lab.add_device(model="2911", name="HQ-Router", x=850, y=70)
-
 for slot in range(3):
     lab.install_module(hq, "HWIC-2T", slot=slot)
 
@@ -63,7 +33,6 @@ sites = [
 ]
 
 remote_routers = {}
-
 for name, x, y in sites:
     router = lab.add_device(model="2911", name=f"{name}-Router", x=x, y=y)
     lab.install_module(router, "HWIC-2T", slot=0)
@@ -115,7 +84,6 @@ hq_element = lab._els[hq]
 hq_serial_xml = [
     p for p in hq_element.iter("PORT") if p.findtext("TYPE") == "eSmartSerial"
 ]
-
 if len(hq_serial_xml) != 6:
     raise RuntimeError(f"Expected 6 HQ serial ports, found {len(hq_serial_xml)}")
 
@@ -129,7 +97,6 @@ for name, router_id in remote_routers.items():
     serial_ports = [
         p for p in element.iter("PORT") if p.findtext("TYPE") == "eSmartSerial"
     ]
-
     serial_ports[0].find("POWER").text = "true"
     serial_ports[0].find("CLOCKRATE").text = "0"
     serial_ports[0].find("CLOCKRATEFLAG").text = "true"
@@ -143,10 +110,8 @@ for name, router_id in remote_routers.items():
 # 5. ETHERNET LAN CONNECTIONS
 # ==========================================
 
-# Trunk link for HQ router-on-a-stick (VLANs 10, 11, 12)
 lab.link(hq, "GigabitEthernet0/0", "HQ-Switch", "GigabitEthernet0/1", kind="copper")
 
-# Remote routers to their respective switches
 for name, _, _ in sites:
     lab.link(
         remote_routers[name],
@@ -160,7 +125,6 @@ for name, _, _ in sites:
 # 6. END DEVICES (32 TOTAL PER PROPOSAL)
 # ==========================================
 
-# HQ: 3 Admin PCs (VLAN 10), 4 Ops PCs (VLAN 11), 1 Email Server (VLAN 12)
 hq_endpoints = [
     ("HQ-ADMIN-PC01", "PC-PT", 520, 390, 2, 10),
     ("HQ-ADMIN-PC02", "PC-PT", 610, 390, 3, 10),
@@ -182,7 +146,6 @@ for name, model, x, y, switch_port, vlan_id in hq_endpoints:
         kind="copper",
     )
 
-# Remote sites: 4 PCs per site (24 total)
 for name, x, y in sites:
     for number in range(1, 5):
         pc_name = f"{name}-PC0{number}"
@@ -202,27 +165,26 @@ for name, x, y in sites:
 
 links = lab.net.find("LINKS")
 link_count = len(links.findall("LINK"))
-
 expected_links = 46 if ENABLE_BACKUP_LINK else 45
 if link_count != expected_links:
     raise RuntimeError(f"Expected {expected_links} links, generated {link_count}")
 
-output_path = (
-    Path(__file__).resolve().parent.parent
-    / "network"
-    / "FloodNet_Connected_Base.pkt"
-)
-output_path.parent.mkdir(parents=True, exist_ok=True)
-
+output_dir = Path(__file__).resolve().parent.parent / "network"
+output_dir.mkdir(parents=True, exist_ok=True)
+output_path = output_dir / "FloodNet_Connected_Base.pkt"
 lab.save(str(output_path), fmt="pkt")
 
-print("\nFloodNet complete physical topology generated!")
-print("Routers: 7")
-print("Switches: 7")
-print("PCs: 31")
-print("Servers: 1")
-print(f"Serial WAN links: {7 if ENABLE_BACKUP_LINK else 6}")
-print("Ethernet LAN links: 39")
-print(f"Total connections: {link_count}")
-print(f"Email server static IP: {EMAIL_SERVER_IP}")
-print(f"File: {output_path}")
+# Export companion manifest for config injection / Packet Tracer automation
+manifest = {
+    "email_server_ip": EMAIL_SERVER_IP,
+    "dns_domain": DNS_DOMAIN,
+    "dns_records": [
+        {"name": f"mail.{DNS_DOMAIN}", "ip": EMAIL_SERVER_IP},
+        {"name": f"portal.{DNS_DOMAIN}", "ip": EMAIL_SERVER_IP},
+    ],
+    "backup_link_enabled": ENABLE_BACKUP_LINK,
+    "backup_link": {"subnet": "10.0.0.24/30", "monitoring_a": "10.0.0.25", "monitoring_b": "10.0.0.26"},
+    "config_dir": "configs/",
+}
+(output_dir / "floodnet_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+print(f"Saved {output_path} ({link_count} links) and floodnet_manifest.json")

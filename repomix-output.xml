@@ -1,0 +1,733 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+configs/
+  Hospital-A-Router.cfg
+  Hospital-A-Switch.cfg
+  Hospital-B-Router.cfg
+  Hospital-B-Switch.cfg
+  HQ-Router.cfg
+  HQ-Switch.cfg
+  Monitoring-A-Router.cfg
+  Monitoring-A-Switch.cfg
+  Monitoring-B-Router.cfg
+  Monitoring-B-Switch.cfg
+  Rescue-A-Router.cfg
+  Rescue-A-Switch.cfg
+  Rescue-B-Router.cfg
+  Rescue-B-Switch.cfg
+network/
+  FloodNet_Connected_Base.pkt
+scripts/
+  build_floodnet.py
+.gitignore
+addressing_register.csv
+README_CONFIGS.md
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="configs/Hospital-A-Router.cfg">
+enable
+configure terminal
+hostname Hospital-A-Router
+ip dhcp excluded-address 192.168.60.1 192.168.60.10
+ip dhcp pool HOSPITAL_A
+ network 192.168.60.0 255.255.255.0
+ default-router 192.168.60.1
+ dns-server 192.168.12.10
+interface GigabitEthernet0/0
+ ip address 192.168.60.1 255.255.255.0
+ no shutdown
+interface Serial0/0/0
+ ip address 10.0.0.18 255.255.255.252
+ encapsulation hdlc
+ no shutdown
+router eigrp 100
+ no auto-summary
+ passive-interface GigabitEthernet0/0
+ network 192.168.60.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+end
+write memory
+</file>
+
+<file path="configs/Hospital-A-Switch.cfg">
+enable
+configure terminal
+hostname Hospital-A-Switch
+interface FastEthernet0/1
+ switchport mode access
+ no shutdown
+interface range FastEthernet0/2-5
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+</file>
+
+<file path="configs/Hospital-B-Router.cfg">
+enable
+configure terminal
+hostname Hospital-B-Router
+ip dhcp excluded-address 192.168.70.1 192.168.70.10
+ip dhcp pool HOSPITAL_B
+ network 192.168.70.0 255.255.255.0
+ default-router 192.168.70.1
+ dns-server 192.168.12.10
+interface GigabitEthernet0/0
+ ip address 192.168.70.1 255.255.255.0
+ no shutdown
+interface Serial0/0/0
+ ip address 10.0.0.22 255.255.255.252
+ encapsulation hdlc
+ no shutdown
+router eigrp 100
+ no auto-summary
+ passive-interface GigabitEthernet0/0
+ network 192.168.70.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+end
+write memory
+</file>
+
+<file path="configs/Hospital-B-Switch.cfg">
+enable
+configure terminal
+hostname Hospital-B-Switch
+interface FastEthernet0/1
+ switchport mode access
+ no shutdown
+interface range FastEthernet0/2-5
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+</file>
+
+<file path="configs/HQ-Router.cfg">
+enable
+configure terminal
+hostname HQ-Router
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.11.1 192.168.11.10
+ip dhcp excluded-address 192.168.12.1 192.168.12.20
+ip dhcp pool HQ-ADMIN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.12.10
+ip dhcp pool HQ-OPS
+ network 192.168.11.0 255.255.255.0
+ default-router 192.168.11.1
+ dns-server 192.168.12.10
+interface GigabitEthernet0/0
+ no shutdown
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+interface GigabitEthernet0/0.11
+ encapsulation dot1Q 11
+ ip address 192.168.11.1 255.255.255.0
+interface GigabitEthernet0/0.12
+ encapsulation dot1Q 12
+ ip address 192.168.12.1 255.255.255.0
+interface Serial0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ encapsulation hdlc
+ clock rate 64000
+ no shutdown
+interface Serial0/0/1
+ ip address 10.0.0.5 255.255.255.252
+ encapsulation hdlc
+ clock rate 64000
+ no shutdown
+interface Serial0/1/0
+ ip address 10.0.0.9 255.255.255.252
+ encapsulation hdlc
+ clock rate 64000
+ no shutdown
+interface Serial0/1/1
+ ip address 10.0.0.13 255.255.255.252
+ encapsulation hdlc
+ clock rate 64000
+ no shutdown
+interface Serial0/2/0
+ ip address 10.0.0.17 255.255.255.252
+ encapsulation hdlc
+ clock rate 64000
+ no shutdown
+interface Serial0/2/1
+ ip address 10.0.0.21 255.255.255.252
+ encapsulation hdlc
+ clock rate 64000
+ no shutdown
+router eigrp 100
+ no auto-summary
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.11
+ passive-interface GigabitEthernet0/0.12
+ network 192.168.10.0 0.0.0.255
+ network 192.168.11.0 0.0.0.255
+ network 192.168.12.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+end
+write memory
+</file>
+
+<file path="configs/HQ-Switch.cfg">
+enable
+configure terminal
+hostname HQ-Switch
+vlan 10
+ name Administration
+vlan 11
+ name Emergency-Operations
+vlan 12
+ name Central-Servers
+exit
+interface range FastEthernet0/2-4
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+interface range FastEthernet0/5-8
+ switchport mode access
+ switchport access vlan 11
+ spanning-tree portfast
+ no shutdown
+interface FastEthernet0/9
+ switchport mode access
+ switchport access vlan 12
+ spanning-tree portfast
+ no shutdown
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,11,12
+ no shutdown
+end
+write memory
+</file>
+
+<file path="configs/Monitoring-A-Router.cfg">
+enable
+configure terminal
+hostname Monitoring-A-Router
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+ip dhcp pool MONITORING_A
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.12.10
+interface GigabitEthernet0/0
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+interface Serial0/0/0
+ ip address 10.0.0.2 255.255.255.252
+ encapsulation hdlc
+ no shutdown
+interface Serial0/0/1
+ ip address 10.0.0.25 255.255.255.252
+ encapsulation hdlc
+ clock rate 64000
+ no shutdown
+router eigrp 100
+ no auto-summary
+ passive-interface GigabitEthernet0/0
+ network 192.168.20.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+end
+write memory
+</file>
+
+<file path="configs/Monitoring-A-Switch.cfg">
+enable
+configure terminal
+hostname Monitoring-A-Switch
+interface FastEthernet0/1
+ switchport mode access
+ no shutdown
+interface range FastEthernet0/2-5
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+</file>
+
+<file path="configs/Monitoring-B-Router.cfg">
+enable
+configure terminal
+hostname Monitoring-B-Router
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+ip dhcp pool MONITORING_B
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.12.10
+interface GigabitEthernet0/0
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+interface Serial0/0/0
+ ip address 10.0.0.6 255.255.255.252
+ encapsulation hdlc
+ no shutdown
+interface Serial0/0/1
+ ip address 10.0.0.26 255.255.255.252
+ encapsulation hdlc
+ no shutdown
+router eigrp 100
+ no auto-summary
+ passive-interface GigabitEthernet0/0
+ network 192.168.30.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+end
+write memory
+</file>
+
+<file path="configs/Monitoring-B-Switch.cfg">
+enable
+configure terminal
+hostname Monitoring-B-Switch
+interface FastEthernet0/1
+ switchport mode access
+ no shutdown
+interface range FastEthernet0/2-5
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+</file>
+
+<file path="configs/Rescue-A-Router.cfg">
+enable
+configure terminal
+hostname Rescue-A-Router
+ip dhcp excluded-address 192.168.40.1 192.168.40.10
+ip dhcp pool RESCUE_A
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ dns-server 192.168.12.10
+interface GigabitEthernet0/0
+ ip address 192.168.40.1 255.255.255.0
+ no shutdown
+interface Serial0/0/0
+ ip address 10.0.0.10 255.255.255.252
+ encapsulation hdlc
+ no shutdown
+router eigrp 100
+ no auto-summary
+ passive-interface GigabitEthernet0/0
+ network 192.168.40.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+end
+write memory
+</file>
+
+<file path="configs/Rescue-A-Switch.cfg">
+enable
+configure terminal
+hostname Rescue-A-Switch
+interface FastEthernet0/1
+ switchport mode access
+ no shutdown
+interface range FastEthernet0/2-5
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+</file>
+
+<file path="configs/Rescue-B-Router.cfg">
+enable
+configure terminal
+hostname Rescue-B-Router
+ip dhcp excluded-address 192.168.50.1 192.168.50.10
+ip dhcp pool RESCUE_B
+ network 192.168.50.0 255.255.255.0
+ default-router 192.168.50.1
+ dns-server 192.168.12.10
+interface GigabitEthernet0/0
+ ip address 192.168.50.1 255.255.255.0
+ no shutdown
+interface Serial0/0/0
+ ip address 10.0.0.14 255.255.255.252
+ encapsulation hdlc
+ no shutdown
+router eigrp 100
+ no auto-summary
+ passive-interface GigabitEthernet0/0
+ network 192.168.50.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+end
+write memory
+</file>
+
+<file path="configs/Rescue-B-Switch.cfg">
+enable
+configure terminal
+hostname Rescue-B-Switch
+interface FastEthernet0/1
+ switchport mode access
+ no shutdown
+interface range FastEthernet0/2-5
+ switchport mode access
+ spanning-tree portfast
+ no shutdown
+end
+write memory
+</file>
+
+<file path="scripts/build_floodnet.py">
+from pathlib import Path
+import json
+from pkt_core.builder.lab import Lab
+
+ENABLE_BACKUP_LINK = True  # Backup link Monitoring-A <-> Monitoring-B enabled
+
+EMAIL_SERVER_IP = "192.168.12.10"
+DNS_DOMAIN = "floodnet.local"
+
+lab = Lab()
+
+# ==========================================
+# 1. HEADQUARTERS
+# ==========================================
+
+hq = lab.add_device(model="2911", name="HQ-Router", x=850, y=70)
+for slot in range(3):
+    lab.install_module(hq, "HWIC-2T", slot=slot)
+
+lab.add_device(model="2960-24TT", name="HQ-Switch", x=850, y=250)
+
+# ==========================================
+# 2. REMOTE SITES
+# ==========================================
+
+sites = [
+    ("Monitoring-A", 100, 550),
+    ("Monitoring-B", 400, 550),
+    ("Rescue-A", 700, 550),
+    ("Rescue-B", 1000, 550),
+    ("Hospital-A", 1300, 550),
+    ("Hospital-B", 1600, 550),
+]
+
+remote_routers = {}
+for name, x, y in sites:
+    router = lab.add_device(model="2911", name=f"{name}-Router", x=x, y=y)
+    lab.install_module(router, "HWIC-2T", slot=0)
+    lab.add_device(model="2960-24TT", name=f"{name}-Switch", x=x, y=y + 180)
+    remote_routers[name] = router
+
+# ==========================================
+# 3. SERIAL WAN CONNECTIONS
+# ==========================================
+
+hq_serial_ports = [
+    "Serial0/0/0",
+    "Serial0/0/1",
+    "Serial0/1/0",
+    "Serial0/1/1",
+    "Serial0/2/0",
+    "Serial0/2/1",
+]
+
+for (name, _, _), hq_port in zip(sites, hq_serial_ports):
+    lab.link(
+        hq,
+        hq_port,
+        remote_routers[name],
+        "Serial0/0/0",
+        kind="serial",
+        dce=hq,
+        dce_port=hq_port,
+        clock=64000,
+    )
+
+if ENABLE_BACKUP_LINK:
+    lab.link(
+        remote_routers["Monitoring-A"],
+        "Serial0/0/1",
+        remote_routers["Monitoring-B"],
+        "Serial0/0/1",
+        kind="serial",
+        dce=remote_routers["Monitoring-A"],
+        dce_port="Serial0/0/1",
+        clock=64000,
+    )
+
+# ==========================================
+# 4. CORRECT SERIAL PORT METADATA
+# ==========================================
+
+hq_element = lab._els[hq]
+hq_serial_xml = [
+    p for p in hq_element.iter("PORT") if p.findtext("TYPE") == "eSmartSerial"
+]
+if len(hq_serial_xml) != 6:
+    raise RuntimeError(f"Expected 6 HQ serial ports, found {len(hq_serial_xml)}")
+
+for port in hq_serial_xml:
+    port.find("POWER").text = "true"
+    port.find("CLOCKRATE").text = "64000"
+    port.find("CLOCKRATEFLAG").text = "true"
+
+for name, router_id in remote_routers.items():
+    element = lab._els[router_id]
+    serial_ports = [
+        p for p in element.iter("PORT") if p.findtext("TYPE") == "eSmartSerial"
+    ]
+    serial_ports[0].find("POWER").text = "true"
+    serial_ports[0].find("CLOCKRATE").text = "0"
+    serial_ports[0].find("CLOCKRATEFLAG").text = "true"
+
+    if ENABLE_BACKUP_LINK and name in ("Monitoring-A", "Monitoring-B") and len(serial_ports) > 1:
+        serial_ports[1].find("POWER").text = "true"
+        serial_ports[1].find("CLOCKRATE").text = "64000" if name == "Monitoring-A" else "0"
+        serial_ports[1].find("CLOCKRATEFLAG").text = "true"
+
+# ==========================================
+# 5. ETHERNET LAN CONNECTIONS
+# ==========================================
+
+lab.link(hq, "GigabitEthernet0/0", "HQ-Switch", "GigabitEthernet0/1", kind="copper")
+
+for name, _, _ in sites:
+    lab.link(
+        remote_routers[name],
+        "GigabitEthernet0/0",
+        f"{name}-Switch",
+        "FastEthernet0/1",
+        kind="copper",
+    )
+
+# ==========================================
+# 6. END DEVICES (32 TOTAL PER PROPOSAL)
+# ==========================================
+
+hq_endpoints = [
+    ("HQ-ADMIN-PC01", "PC-PT", 520, 390, 2, 10),
+    ("HQ-ADMIN-PC02", "PC-PT", 610, 390, 3, 10),
+    ("HQ-ADMIN-PC03", "PC-PT", 700, 390, 4, 10),
+    ("HQ-OPS-PC01", "PC-PT", 790, 390, 5, 11),
+    ("HQ-OPS-PC02", "PC-PT", 880, 390, 6, 11),
+    ("HQ-OPS-PC03", "PC-PT", 970, 390, 7, 11),
+    ("HQ-OPS-PC04", "PC-PT", 1060, 390, 8, 11),
+    ("HQ-EMAIL-SERVER", "Server-PT", 1200, 390, 9, 12),
+]
+
+for name, model, x, y, switch_port, vlan_id in hq_endpoints:
+    lab.add_device(model=model, name=name, x=x, y=y)
+    lab.link(
+        name,
+        "FastEthernet0",
+        "HQ-Switch",
+        f"FastEthernet0/{switch_port}",
+        kind="copper",
+    )
+
+for name, x, y in sites:
+    for number in range(1, 5):
+        pc_name = f"{name}-PC0{number}"
+        pc_x = x - 120 + ((number - 1) * 80)
+        lab.add_device(model="PC-PT", name=pc_name, x=pc_x, y=y + 380)
+        lab.link(
+            pc_name,
+            "FastEthernet0",
+            f"{name}-Switch",
+            f"FastEthernet0/{number + 1}",
+            kind="copper",
+        )
+
+# ==========================================
+# 7. VALIDATE AND SAVE
+# ==========================================
+
+links = lab.net.find("LINKS")
+link_count = len(links.findall("LINK"))
+expected_links = 46 if ENABLE_BACKUP_LINK else 45
+if link_count != expected_links:
+    raise RuntimeError(f"Expected {expected_links} links, generated {link_count}")
+
+output_dir = Path(__file__).resolve().parent.parent / "network"
+output_dir.mkdir(parents=True, exist_ok=True)
+output_path = output_dir / "FloodNet_Connected_Base.pkt"
+lab.save(str(output_path), fmt="pkt")
+
+# Export companion manifest for config injection / Packet Tracer automation
+manifest = {
+    "email_server_ip": EMAIL_SERVER_IP,
+    "dns_domain": DNS_DOMAIN,
+    "dns_records": [
+        {"name": f"mail.{DNS_DOMAIN}", "ip": EMAIL_SERVER_IP},
+        {"name": f"portal.{DNS_DOMAIN}", "ip": EMAIL_SERVER_IP},
+    ],
+    "backup_link_enabled": ENABLE_BACKUP_LINK,
+    "backup_link": {"subnet": "10.0.0.24/30", "monitoring_a": "10.0.0.25", "monitoring_b": "10.0.0.26"},
+    "config_dir": "configs/",
+}
+(output_dir / "floodnet_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+print(f"Saved {output_path} ({link_count} links) and floodnet_manifest.json")
+</file>
+
+<file path="addressing_register.csv">
+Scope,Name/VLAN,Subnet,Gateway/HQ_IP,Peer/Remote_IP,Notes
+HQ-VLAN,VLAN 10 (Administration),192.168.10.0/24,192.168.10.1,,3 PCs (Fa0/2-4)
+HQ-VLAN,VLAN 11 (Emergency-Operations),192.168.11.0/24,192.168.11.1,,4 PCs (Fa0/5-8)
+HQ-VLAN,VLAN 12 (Central-Servers),192.168.12.0/24,192.168.12.1,,"Email/DNS/Web Server (Fa0/9, .10)"
+HQ-Server,HQ-EMAIL-SERVER,192.168.12.0/24,192.168.12.10,192.168.12.1,"Static IP: Email, DNS (floodnet.local), HTTP portal"
+Remote-LAN,Monitoring-A-LAN,192.168.20.0/24,192.168.20.1,,4 PCs via DHCP
+WAN-P2P,HQ-Monitoring-A,10.0.0.0/30,10.0.0.1,10.0.0.2,"HQ Serial0/0/0 <-> Monitoring-A Serial0/0/0 (DCE HQ, 64000)"
+Remote-LAN,Monitoring-B-LAN,192.168.30.0/24,192.168.30.1,,4 PCs via DHCP
+WAN-P2P,HQ-Monitoring-B,10.0.0.4/30,10.0.0.5,10.0.0.6,"HQ Serial0/0/1 <-> Monitoring-B Serial0/0/0 (DCE HQ, 64000)"
+Remote-LAN,Rescue-A-LAN,192.168.40.0/24,192.168.40.1,,4 PCs via DHCP
+WAN-P2P,HQ-Rescue-A,10.0.0.8/30,10.0.0.9,10.0.0.10,"HQ Serial0/1/0 <-> Rescue-A Serial0/0/0 (DCE HQ, 64000)"
+Remote-LAN,Rescue-B-LAN,192.168.50.0/24,192.168.50.1,,4 PCs via DHCP
+WAN-P2P,HQ-Rescue-B,10.0.0.12/30,10.0.0.13,10.0.0.14,"HQ Serial0/1/1 <-> Rescue-B Serial0/0/0 (DCE HQ, 64000)"
+Remote-LAN,Hospital-A-LAN,192.168.60.0/24,192.168.60.1,,4 PCs via DHCP
+WAN-P2P,HQ-Hospital-A,10.0.0.16/30,10.0.0.17,10.0.0.18,"HQ Serial0/2/0 <-> Hospital-A Serial0/0/0 (DCE HQ, 64000)"
+Remote-LAN,Hospital-B-LAN,192.168.70.0/24,192.168.70.1,,4 PCs via DHCP
+WAN-P2P,HQ-Hospital-B,10.0.0.20/30,10.0.0.21,10.0.0.22,"HQ Serial0/2/1 <-> Hospital-B Serial0/0/0 (DCE HQ, 64000)"
+WAN-Backup,Monitoring-A <-> Monitoring-B,10.0.0.24/30,10.0.0.25,10.0.0.26,"Optional backup link: Serial0/0/1 (DCE Monitoring-A, 64000)"
+</file>
+
+<file path="README_CONFIGS.md">
+# FloodNet Implementation & Config Injection Guide
+
+## Config Problem Fix (pkt_core)
+`pkt_core.builder.lab.Lab` builds physical topology XML (`.pkt`), not IOS startup/running configs.
+To solve this cleanly in your repo:
+1. Run `build_floodnet.py` to generate `FloodNet_Connected_Base.pkt` (46 links with backup link) and `floodnet_manifest.json`.
+2. Paste each device's `.cfg` file from `configs/` into the corresponding router/switch CLI (or use a Packet Tracer automation/script loader on your branch).
+3. On `HQ-EMAIL-SERVER` (`192.168.12.10`, GW `192.168.12.1`):
+   - Enable **Email** service and create mailboxes: `hq-ops`, `monitoring-a`, `monitoring-b`, `rescue-a`, `rescue-b`, `hospital-a`, `hospital-b`.
+   - Enable **DNS** service for `floodnet.local` -> A records `mail.floodnet.local` = `192.168.12.10` and `portal.floodnet.local` = `192.168.12.10`.
+   - Enable **HTTP** service for the basic flood-warning portal page.
+
+## Verification Commands
+- `show ip eigrp neighbors`
+- `show ip route`
+- `show vlan brief`
+- `show interfaces trunk`
+- Client `ipconfig /all` (confirm DHCP lease + DNS `192.168.12.10`)
+- Failover test: shut down HQ `Serial0/0/0` (`Monitoring-A` WAN) and verify EIGRP reconverges via `10.0.0.24/30` (`Monitoring-B`).
+</file>
+
+<file path=".gitignore">
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+.DS_Store
+Thumbs.db
+</file>
+
+<file path="README.md">
+# FloodNet
+### Regional Flood Monitoring and Emergency Communication Network
+
+FloodNet is a simulated regional network designed to connect flood monitoring stations, rescue centres, hospitals, and relief centres through a centralized emergency communication network.
+
+The project is being developed using **Cisco Packet Tracer** and **Python**.
+
+## Current Project Status
+
+- [x] Physical network topology
+- [ ] IP addressing and subnet configuration
+- [ ] VLAN configuration
+- [ ] Dynamic routing (EIGRP)
+- [ ] DHCP configuration
+- [ ] Centralized email communication
+- [ ] Network testing and verification
+
+## Project Structure
+
+```text
+FloodNet/
+├── network/
+│   └── FloodNet_Connected_Base.pkt
+├── scripts/
+│   └── build_floodnet_network.py
+├── README.md
+└── .gitignore
+```
+
+## Technologies
+
+- Cisco Packet Tracer
+- Python
+- pkt-core
+- EIGRP
+- VLANs
+- DHCP
+
+## Network Overview
+
+The network consists of a central headquarters connected to six remote sites:
+
+1. Flood Monitoring Station A
+2. Flood Monitoring Station B
+3. Rescue Centre A
+4. Rescue Centre B
+5. Hospital / Relief Centre A
+6. Hospital / Relief Centre B
+
+The headquarters acts as the central communication hub for the remote locations.
+
+## Getting Started
+
+Open `network/FloodNet_Connected_Base.pkt` in Cisco Packet Tracer to view the current physical topology.
+
+The topology-generation script is located in `scripts/build_floodnet_network.py`.
+
+## Development
+
+This project is being developed collaboratively as part of a Computer Networks course project.
+</file>
+
+</files>
