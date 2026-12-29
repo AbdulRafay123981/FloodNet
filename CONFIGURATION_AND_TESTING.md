@@ -72,18 +72,20 @@ On every PC: **Desktop** → **IP Configuration** → select **DHCP**.
 
 Expected LAN networks and default gateways:
 
-| Site | Network | Default gateway |
-|---|---|---|
-| HQ Administration (VLAN 10) | 192.168.10.0/24 | 192.168.10.1 |
-| HQ Emergency Operations (VLAN 11) | 192.168.11.0/24 | 192.168.11.1 |
-| Monitoring-A | 192.168.20.0/24 | 192.168.20.1 |
-| Monitoring-B | 192.168.30.0/24 | 192.168.30.1 |
-| Rescue-A | 192.168.40.0/24 | 192.168.40.1 |
-| Rescue-B | 192.168.50.0/24 | 192.168.50.1 |
-| Hospital-A | 192.168.60.0/24 | 192.168.60.1 |
-| Hospital-B | 192.168.70.0/24 | 192.168.70.1 |
+| Site / endpoint group | PCs | Network | Default gateway | Expected DHCP client range |
+|---|---:|---|---|---|
+| HQ Administration (VLAN 10) | 3 | 192.168.10.0/24 | 192.168.10.1 | 192.168.10.11–192.168.10.254 |
+| HQ Emergency Operations (VLAN 11) | 4 | 192.168.11.0/24 | 192.168.11.1 | 192.168.11.11–192.168.11.254 |
+| Monitoring-A | 4 | 192.168.20.0/24 | 192.168.20.1 | 192.168.20.11–192.168.20.254 |
+| Monitoring-B | 4 | 192.168.30.0/24 | 192.168.30.1 | 192.168.30.11–192.168.30.254 |
+| Rescue-A | 4 | 192.168.40.0/24 | 192.168.40.1 | 192.168.40.11–192.168.40.254 |
+| Rescue-B | 4 | 192.168.50.0/24 | 192.168.50.1 | 192.168.50.11–192.168.50.254 |
+| Hospital-A | 4 | 192.168.60.0/24 | 192.168.60.1 | 192.168.60.11–192.168.60.254 |
+| Hospital-B | 4 | 192.168.70.0/24 | 192.168.70.1 | 192.168.70.11–192.168.70.254 |
 
-The HQ server uses its static address above; do not set it to DHCP.
+There are 31 DHCP clients in the design (7 HQ PCs and 24 remote PCs). The HQ server is not a DHCP client: keep its static address `192.168.12.10/24`, gateway `192.168.12.1`, and DNS `192.168.12.10`. VLAN 12 is reserved for the central server in this design; no DHCP pool is defined for it.
+
+If a PC displays an address beginning with `169.254`, it did not receive a DHCP lease. Check the local router interface, switch port/VLAN, DHCP pool, and trunk where applicable.
 
 ## 5. Router and switch checks
 
@@ -118,6 +120,21 @@ Expected checks:
 - HQ Gi0/1 is a trunk allowing VLANs 10, 11, and 12.
 - Remote switch ports Fa0/2–Fa0/5 are access ports for the four site PCs; Fa0/1 connects to the site router.
 
+### HQ serial interface mapping
+
+The Packet Tracer HQ router shown in the user's CLI screenshot exposes these six serial interfaces. The updated `configs/HQ-Router.cfg` uses this mapping:
+
+| HQ interface | HQ address | Remote peer address | Site |
+|---|---|---|---|
+| Serial0/0/0 | 10.0.0.1/30 | 10.0.0.2 | Monitoring-A |
+| Serial0/0/1 | 10.0.0.5/30 | 10.0.0.6 | Monitoring-B |
+| Serial1/0/0 | 10.0.0.9/30 | 10.0.0.10 | Rescue-A |
+| Serial1/0/1 | 10.0.0.13/30 | 10.0.0.14 | Rescue-B |
+| Serial2/0/0 | 10.0.0.17/30 | 10.0.0.18 | Hospital-A |
+| Serial2/0/1 | 10.0.0.21/30 | 10.0.0.22 | Hospital-B |
+
+Use the exact interface names displayed by `show ip interface brief` on the device. The HQ serial addresses must be unique; do not assign `10.0.0.1` to more than one interface.
+
 ## 6. End-to-end tests
 
 Run these tests from a PC command prompt. Replace example client addresses with the actual addresses shown by `ipconfig`.
@@ -125,7 +142,7 @@ Run these tests from a PC command prompt. Replace example client addresses with 
 | Test | Action | Expected result |
 |---|---|---|
 | DHCP | Run `ipconfig /all` | Client receives an address in its site's subnet, correct gateway, and DNS `192.168.12.10`. |
-| Local gateway | `ping 192.168.20.1` from Monitoring-A (use that PC's gateway) | Replies received. Repeat at each site using its gateway. |
+| Local gateway | Ping that PC's own default gateway | Replies received. Repeat at each site. |
 | HQ server | `ping 192.168.12.10` from a remote PC | Replies received. |
 | Remote-to-remote routing | Ping a PC address at another site | Replies received after EIGRP converges. |
 | DNS + web | Open the PC Web Browser and visit `http://portal.floodnet.local` | FloodNet HTTP page loads. |
