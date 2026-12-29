@@ -157,7 +157,7 @@ def main():
             model="2960-24TT", name=f"{name}-Switch", x=x, y=y + 180,
             ios_config=switch_config(
                 f"{name}-Switch", [(vlan, name.upper().replace("-", "_"))],
-                [("FastEthernet0/2", vlan), ("FastEthernet0/3", vlan)],
+                [("FastEthernet0/1", vlan), ("FastEthernet0/2", vlan), ("FastEthernet0/3", vlan)],
             ),
         )
 
