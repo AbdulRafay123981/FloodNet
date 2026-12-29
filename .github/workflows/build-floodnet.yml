@@ -1,0 +1,30 @@
+name: Build FloodNet Packet Tracer project
+
+on:
+  push:
+    paths:
+      - "scripts/build_floodnet_configured.py"
+      - "docs/**"
+      - ".github/workflows/build-floodnet.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pkt-core
+        run: python -m pip install pkt-core==0.2.2
+      - name: Generate Packet Tracer file
+        run: python scripts/build_floodnet_configured.py
+      - name: Upload Packet Tracer project
+        uses: actions/upload-artifact@v4
+        with:
+          name: FloodNet-Configured-PKT
+          path: network/FloodNet_Configured.pkt
+          if-no-files-found: error
