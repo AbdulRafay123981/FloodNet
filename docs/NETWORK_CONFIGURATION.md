@@ -1,6 +1,6 @@
 # FloodNet network configuration
 
-This extension preserves the existing seven-router, seven-switch, six-site topology and adds:
+This extension preserves the seven-router, seven-switch, six-site topology and adds:
 
 - HQ VLAN 10 (Administration), VLAN 20 (Operations), and VLAN 30 (Servers).
 - Remote-site VLANs 110/120 (Monitoring A/B), 130/140 (Rescue A/B), and 150/160 (Hospital A/B).
@@ -35,7 +35,7 @@ The generated file is `network/FloodNet_Configured.pkt`. Open it in Cisco Packet
 
 ## IPS implementation
 
-Packet Tracer's IOS IPS workflow configures IPS on a supported IOS router. This project uses the HQ 2911 as the inspection point for inbound traffic from the six remote sites; it does not add a separate generic IPS appliance. Follow `IPS_SETUP.md` for Packet Tracer-specific flash-directory, security-license, SYSLOG and verification steps.
+Packet Tracer's standard IPS lab uses IOS IPS configured on a supported router, rather than a separate generic IPS appliance. This project uses the HQ 2911 as the inspection point for traffic arriving from the six remote sites. Follow `IPS_SETUP.md` for Packet Tracer-specific flash-directory, security-license, SYSLOG and verification steps.
 
 ## Verification commands
 
