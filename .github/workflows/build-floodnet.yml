@@ -3,7 +3,7 @@ name: Build FloodNet Packet Tracer project
 on:
   push:
     paths:
-      - "scripts/build_floodnet_configured.py"
+      - "scripts/build_floodnet_network.py"
       - "docs/**"
       - ".github/workflows/build-floodnet.yml"
   workflow_dispatch:
@@ -21,10 +21,10 @@ jobs:
       - name: Install pkt-core
         run: python -m pip install pkt-core==0.2.2
       - name: Generate Packet Tracer file
-        run: python scripts/build_floodnet_configured.py
+        run: python scripts/build_floodnet_network.py
       - name: Upload Packet Tracer project
         uses: actions/upload-artifact@v4
         with:
-          name: FloodNet-Configured-PKT
-          path: network/FloodNet_Configured.pkt
+          name: FloodNet-Original-Topology-Configured
+          path: network/FloodNet_Connected_Base.pkt
           if-no-files-found: error
