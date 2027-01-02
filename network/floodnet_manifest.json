@@ -1,0 +1,21 @@
+{
+  "email_server_ip": "192.168.12.10",
+  "dns_domain": "floodnet.local",
+  "dns_records": [
+    {
+      "name": "mail.floodnet.local",
+      "ip": "192.168.12.10"
+    },
+    {
+      "name": "portal.floodnet.local",
+      "ip": "192.168.12.10"
+    }
+  ],
+  "backup_link_enabled": true,
+  "backup_link": {
+    "subnet": "10.0.0.24/30",
+    "monitoring_a": "10.0.0.25",
+    "monitoring_b": "10.0.0.26"
+  },
+  "config_dir": "configs/"
+}
